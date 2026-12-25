@@ -10,68 +10,23 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.concurrent.Executor;
 
-public class MoviesServer extends HttpServer {
-
-    private MoviesStore movieStore;
-    private final InetSocketAddress PORT;
+public class MoviesServer {
+    private final HttpServer server;
 
     public MoviesServer(MoviesStore moviesStore, int port){
-        this.movieStore = moviesStore;
-        this.PORT = new InetSocketAddress(port);
+        try{
+            server = HttpServer.create(new InetSocketAddress("localhost", port), 0);
+            server.createContext("/movies", new MoviesHandler(moviesStore));
+        } catch (IOException e) {
+            throw new RuntimeException( "Не удалось создать HTTP-сервер", e);
+        }
     }
 
-    @Override
-    public void bind(InetSocketAddress addr, int backlog) throws IOException {
-
+    public void start(){
+        server.start();
     }
 
-    @Override
-    public void start() {
-
-    }
-
-    @Override
-    public void setExecutor(Executor executor) {
-
-    }
-
-    @Override
-    public Executor getExecutor() {
-        return null;
-    }
-
-    @Override
-    public void stop(int delay) {
-
-    }
-
-    @Override
-    public HttpContext createContext(String path, HttpHandler handler) {
-        return null;
-
-    }
-
-    @Override
-    public HttpContext createContext(String path) {
-        return null;
-    }
-
-    @Override
-    public void removeContext(String path) throws IllegalArgumentException {
-
-    }
-
-    @Override
-    public void removeContext(HttpContext context) {
-
-    }
-
-    @Override
-    public InetSocketAddress getAddress() {
-        return null;
-    }
-
-    public void stop() {
-        stop(0);
+    public void stop(){
+        server.stop(0);
     }
 }
